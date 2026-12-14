@@ -1,0 +1,34 @@
+let case = input();
+let reps = int(input());
+
+if (case == "arith") {
+    let n = 100000;
+    let total = 0;
+    for (let r in 1:reps) {
+        let s = 0;
+        for (let i in 1:n) { s = s + i; }
+        total = total + s;
+    }
+    print(total);
+} elseif (case == "matmul") {
+    let n = 150;
+    let total = 0;
+    for (let r in 1:reps) {
+        let A = ones(n, n) + eye(n);
+        let B = eye(n);
+        let C = A * B;
+        total = total + sum(C);
+    }
+    print(total);
+} elseif (case == "elementwise") {
+    let n = 300;
+    let total = 0;
+    for (let r in 1:reps) {
+        let A = ones(n, n) + eye(n);
+        let C = A .* 2 + 1;
+        total = total + sum(C);
+    }
+    print(total);
+} else {
+    print("unknown case");
+}
