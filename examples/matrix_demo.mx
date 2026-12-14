@@ -1,0 +1,11 @@
+// 矩阵运算演示
+let A = |1, 2, 3; 4, 5, 6|;
+let B = |1, 0; 0, 1; 1, 1|;
+print("A * B =");
+print(A * B);
+print("转置 =");
+print(A');
+print("逐元素平方 =");
+print(A .** 2);
+print("广播加 10 =");
+print(A + 10);

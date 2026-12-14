@@ -1,0 +1,256 @@
+// ============================================================
+// MX 图像处理小工具（灰度图像）
+// 运行：python -m mx apps/image_tool/main.mx
+// 说明：灰度图像以矩阵表示，imread/imwrite 为图像领域扩展。
+// ============================================================
+
+// 显示图像基本信息
+fn info(img) {
+    print("尺寸: ", rows(img), " x ", cols(img));
+    print("最小值: ", min(img));
+    print("最大值: ", max(img));
+    print("均值: ", mean(img));
+}
+
+// 提亮：每个像素加 delta
+fn brighten(img, delta) {
+    return img + delta;
+}
+
+// 对比度：以 128 为中心拉伸
+fn contrast(img, k) {
+    return (img - 128) * k + 128;
+}
+
+// 反相
+fn invert(img) {
+    return 255 - img;
+}
+
+// 阈值二值化：>= t 的像素变为 255，其余为 0
+fn threshold(img, t) {
+    return (img >= t) .* 255;
+}
+
+// 转置（绕主对角线翻转）
+fn transpose_img(img) {
+    return img';
+}
+
+// 水平翻转：逐列反向
+fn flip_h(img) {
+    let out = zeros(rows(img), cols(img));
+    for (let c in 0:cols(img) - 1) {
+        out[:, c] = img[:, cols(img) - 1 - c];
+    }
+    return out;
+}
+
+// 垂直翻转：逐行反向
+fn flip_v(img) {
+    let out = zeros(rows(img), cols(img));
+    for (let r in 0:rows(img) - 1) {
+        out[r, :] = img[rows(img) - 1 - r, :];
+    }
+    return out;
+}
+
+// 裁剪：闭区间 [r1, r2] x [c1, c2]
+fn crop(img, r1, r2, c1, c2) {
+    return img[r1:r2, c1:c2];
+}
+
+// 归一化到 0..255
+fn normalize(img) {
+    let lo = min(img);
+    let hi = max(img);
+    return (img - lo) / (hi - lo) * 255;
+}
+
+// 简单梯度边缘检测：水平与垂直差分合成
+fn edges(img) {
+    let h = rows(img);
+    let w = cols(img);
+
+    // 水平差分，形状 h x (w-1)
+    let gx = img[:, 0:w-2] - img[:, 1:w-1];
+    gx = gx[0:h-2, :];
+
+    // 垂直差分，形状 (h-1) x w
+    let gy = img[0:h-2, :] - img[1:h-1, :];
+    gy = gy[:, 0:w-2];
+
+    // 梯度幅值 = sqrt(gx.^2 + gy.^2)，再归一化
+    let mag = sqrt(gx .** 2 + gy .** 2);
+    return normalize(mag);
+}
+
+// 灰度直方图：16 个分箱，ASCII 条形图
+fn histogram(img) {
+    let bins = 16;
+    for (let b in 0:bins - 1) {
+        let lo = b * 16;
+        let hi = (b + 1) * 16 - 1;
+        let mask = (img >= lo) and (img <= hi);
+        let count = sum(mask);
+
+        let bar_len = int(count / 100);
+        let bar = "";
+        for (let k in 1:bar_len) {
+            bar = bar + "*";
+        }
+
+        print(lo, "-", hi, ": ", count, " ", bar);
+    }
+}
+
+// 打印菜单
+fn print_menu() {
+    print("==============================");
+    print("0  退出");
+    print("1  读取图像");
+    print("2  显示信息");
+    print("3  提亮");
+    print("4  对比度");
+    print("5  反相");
+    print("6  阈值二值化");
+    print("7  转置");
+    print("8  水平翻转");
+    print("9  垂直翻转");
+    print("10 裁剪");
+    print("11 边缘检测");
+    print("12 归一化");
+    print("13 直方图");
+    print("14 保存图像");
+    print("==============================");
+}
+
+// 主流程
+fn main() {
+    let img = null;
+    let loaded = false;
+    let cmd = 0;
+
+    while (true) {
+        print_menu();
+
+        let line = input("> ");
+        if (line == null) {
+            break;
+        }
+        if (not is_int(line)) {
+            print("请输入数字");
+            continue;
+        }
+        cmd = int(line);
+
+        if (cmd == 0) {
+            break;
+        } elseif (cmd == 1) {
+            let path = input("文件路径: ");
+            if (path == null or path == "") {
+                print("已取消");
+                continue;
+            }
+            img = imread(path);
+            loaded = true;
+            print("已读取: ", path);
+        } elseif (cmd == 2) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            info(img);
+        } elseif (cmd == 3) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            let delta = read_int("提亮增量: ");
+            img = brighten(img, delta);
+            print("已完成提亮");
+        } elseif (cmd == 4) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            let k = read_float("对比度系数: ");
+            img = contrast(img, k);
+            print("已调整对比度");
+        } elseif (cmd == 5) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = invert(img);
+            print("已反相");
+        } elseif (cmd == 6) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            let t = read_int("阈值: ");
+            img = threshold(img, t);
+            print("已二值化");
+        } elseif (cmd == 7) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = transpose_img(img);
+            print("已转置");
+        } elseif (cmd == 8) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = flip_h(img);
+            print("已水平翻转");
+        } elseif (cmd == 9) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = flip_v(img);
+            print("已垂直翻转");
+        } elseif (cmd == 10) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            let r1 = read_int("起始行 r1: ");
+            let r2 = read_int("结束行 r2: ");
+            let c1 = read_int("起始列 c1: ");
+            let c2 = read_int("结束列 c2: ");
+            img = crop(img, r1, r2, c1, c2);
+            print("已裁剪");
+        } elseif (cmd == 11) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = edges(img);
+            print("已完成边缘检测");
+        } elseif (cmd == 12) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            img = normalize(img);
+            print("已归一化");
+        } elseif (cmd == 13) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            histogram(img);
+        } elseif (cmd == 14) {
+            if (not loaded) { print("请先读取图像"); continue; }
+            let path = input("保存路径: ");
+            if (path == null or path == "") {
+                print("已取消");
+                continue;
+            }
+            imwrite(img, path);
+            print("已保存: ", path);
+        } else {
+            print("未知命令");
+        }
+    }
+
+    print("程序结束");
+}
+
+// 读取整数，非法输入时重试
+fn read_int(prompt) {
+    while (true) {
+        let line = input(prompt);
+        if (line == null) {
+            return 0;
+        }
+        if (is_int(line)) {
+            return int(line);
+        }
+        print("请输入整数");
+    }
+}
+
+// 读取浮点数，非法输入时重试
+fn read_float(prompt) {
+    while (true) {
+        let line = input(prompt);
+        if (line == null) {
+            return 0.0;
+        }
+        if (is_float(line)) {
+            return float(line);
+        }
+        print("请输入数字");
+    }
+}
+
+main();
