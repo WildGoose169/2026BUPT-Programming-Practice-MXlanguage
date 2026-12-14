@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+apps/image_tool/out_*.png
