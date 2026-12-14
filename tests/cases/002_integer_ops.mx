@@ -1,0 +1,5 @@
+print(7 / 2);
+print(7 % 2);
+print(2 ^ 10);
+print(0x2A);
+print(1_000);

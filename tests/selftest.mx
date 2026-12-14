@@ -1,0 +1,45 @@
+// MX 语言自举黑盒测试（selftest）
+// 运行：python -m mx tests/selftest.mx
+// 说明：用 MX 自身编写测试，通过 run_mx 在独立进程执行源码并断言。
+
+let passed = 0;
+let failed = 0;
+
+fn check(name, source, expected_stdout, expected_exit) {
+    let r = run_mx(source, "");
+    let ok = true;
+    if (r.stdout != expected_stdout) { ok = false; }
+    if (r.exit_code != expected_exit) { ok = false; }
+    if (ok) {
+        passed = passed + 1;
+        print("PASS ", name);
+    } else {
+        failed = failed + 1;
+        print("FAIL ", name);
+        print("  期望 stdout: ", expected_stdout);
+        print("  实际 stdout: ", r.stdout);
+        print("  期望 exit: ", expected_exit);
+        print("  实际 exit: ", r.exit_code);
+    }
+}
+
+// 正向用例
+check("hello", "print(\"hi\");", "hi\n", 0);
+check("integer", "print(7 / 2);\nprint(7 % 2);", "3.5\n1\n", 0);
+check("array", "let a = [1, 2];\npush(a, 3);\nprint(a);", "[1, 2, 3]\n", 0);
+check("for_range", "for (let i in 0:2) { print(i); }", "0\n1\n2\n", 0);
+check("recursion", "fn f(n) { if (n < 2) { return n; } return f(n - 1) + f(n - 2); }\nprint(f(10));", "55\n", 0);
+check("struct", "struct P { x, y }\nlet p = P(1, 2);\nprint(p.y);", "2\n", 0);
+check("matmul", "print(|1, 2; 3, 4| * |5, 6; 7, 8|);", "|19, 22; 43, 50|\n", 0);
+check("transpose", "print(|1, 2; 3, 4|');", "|1, 3; 2, 4|\n", 0);
+check("broadcast", "print(|1, 2; 3, 4| + 10);", "|11, 12; 13, 14|\n", 0);
+check("matrix_logic", "print(any(|1, 5; 3, 4| == 5));", "true\n", 0);
+check("solve", "print(solve(|2, 1; 1, -1|, |5; 1|));", "|2.0; 1.0|\n", 0);
+check("interp", "let n = 2;\nprint(\"n=\x23{n}\");", "n=2\n", 0);
+
+// 错误用例
+check("err_undefined", "print(x);", "", 2);
+check("err_div_zero", "print(1 / 0);", "", 2);
+
+print("自测：通过 ", passed, "，失败 ", failed);
+assert(failed == 0, "有自测失败");

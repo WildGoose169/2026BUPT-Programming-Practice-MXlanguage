@@ -1,0 +1,7 @@
+fn make() {
+    let x = 10;
+    fn get() { return x; }
+    return get;
+}
+let g = make();
+print(g());

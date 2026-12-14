@@ -1,0 +1,3 @@
+let n = 42;
+print("answer=#{n}");
+print("#{1 + 2}");

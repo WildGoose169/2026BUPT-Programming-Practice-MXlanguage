@@ -1,0 +1,5 @@
+print(is_int("12"));
+print(is_int("1.5"));
+print(is_float("2.5"));
+print(type(1));
+print(type(|1, 2|));

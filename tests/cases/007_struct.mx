@@ -1,0 +1,5 @@
+struct Point { x, y }
+let p = Point(3, 4);
+print(p.x, p.y);
+p.x = 9;
+print(p.x);

@@ -1,0 +1,4 @@
+print("hello");
+print("a\nb");
+print("\x41");
+print(r"C:\raw");

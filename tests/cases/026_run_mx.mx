@@ -1,0 +1,3 @@
+let r = run_mx("print(1 + 1);");
+print(r.exit_code);
+print(r.stdout == "2\n");
