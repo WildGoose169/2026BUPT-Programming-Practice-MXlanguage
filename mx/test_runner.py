@@ -8,25 +8,25 @@ from .interpreter import Interpreter
 from .lexer import Lexer, LexError
 from .parser import Parser, ParseError
 
-
-def run_source(source, stdin_text=""):
-    out = io.StringIO()
-    err = io.StringIO()
-    interp = Interpreter(stdin=io.StringIO(stdin_text), stdout=out)
-    code = 0
+def execute_source(source, stdin, stdout, stderr):
+    interp = Interpreter(stdin=stdin, stdout=stdout)
     try:
         tokens = Lexer(source).tokenize()
         ast = Parser(tokens).parse()
         interp.run(ast)
-    except (LexError, ParseError) as exc:
-        code = 2
-        err.write(str(exc))
-    except RuntimeErr as exc:
-        code = 2
-        err.write(str(exc))
-    except Exception as exc:  # 内部错误兜底，视为解释器缺陷
-        code = 3
-        err.write(f"内部错误：{type(exc).__name__}: {exc}")
+    except (LexError, ParseError, RuntimeErr) as exc:
+        stderr.write(str(exc))
+        return 2
+    except Exception as exc:
+        stderr.write(f"内部错误：{type(exc).__name__}: {exc}")
+        return 3
+    return 0
+
+
+def run_source(source, stdin_text=""):
+    out = io.StringIO()
+    err = io.StringIO()
+    code = execute_source(source, io.StringIO(stdin_text), out, err)
     return out.getvalue(), err.getvalue(), code
 
 

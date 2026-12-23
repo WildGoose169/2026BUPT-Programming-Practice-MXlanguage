@@ -1,14 +1,16 @@
 """MX 语言命令行入口。"""
 
 import sys
+import io
 
 
 def _setup_stdio():
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin,sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8")
         except Exception:
             pass
+
 
 
 def main(argv=None):
@@ -24,23 +26,22 @@ def main(argv=None):
         from .test_runner import run_tests
         return run_tests()
 
-    from .test_runner import run_source
+    from .test_runner import execute_source
+
     if argv[0] == "-":
         source = sys.stdin.buffer.read().decode("utf-8")
-        stdin_text = ""
+        stdin = io.StringIO()
     else:
         path = argv[0]
         try:
-            source = open(path, "r", encoding="utf-8").read()
+            with open(path, "r", encoding="utf-8") as source_file:
+                source = source_file.read()
         except OSError as exc:
             print(f"无法读取文件 {path}: {exc}", file=sys.stderr)
             return 1
-        stdin_text = sys.stdin.buffer.read().decode("utf-8")
+        stdin = sys.stdin
 
-    out, err, code = run_source(source, stdin_text)
-    sys.stdout.write(out)
-    sys.stderr.write(err)
-    return code
+    return execute_source(source, stdin, sys.stdout, sys.stderr)
 
 
 if __name__ == "__main__":

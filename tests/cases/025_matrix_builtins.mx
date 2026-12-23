@@ -1,4 +1,4 @@
-print(det(|1, 2; 3, 4|));
+print(det(|1, 2; 3, 6|));
 print(inv(|1, 0; 0, 2|));
 print(solve(|2, 1; 1, -1|, |5; 1|));
 print(mean(|1, 2; 3, 4|));

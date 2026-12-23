@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MX 语言 · 系统介绍</title>
+<style>
+  :root{
+    --ink:#1f2d3d;
+    --blue:#2c5f8a;
+    --blue2:#4070a0;
+    --soft:#eef3f7;
+    --line:#d7e0e8;
+    --red:#b23a3a;
+    --mono:"Consolas","SFMono-Regular","Menlo",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:#e6ecf1;
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .deck{position:relative;width:1280px;max-width:96vw;height:720px;max-height:92vh;overflow:hidden;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(30,50,70,.25)}
+  .slide{
+    position:absolute;inset:0;display:none;padding:52px 64px 80px;background:#fbfcfd;
+    animation:fade .25s ease;
+  }
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .kicker{font-size:13px;letter-spacing:2px;color:var(--blue2);text-transform:uppercase;font-weight:600;margin-bottom:8px}
+  h1{font-size:40px;margin:0 0 18px;color:#16324d;font-weight:700;letter-spacing:.5px}
+  h2{font-size:26px;margin:0 0 14px;color:#1d3c5c;font-weight:700}
+  h3{font-size:17px;margin:0 0 8px;color:var(--blue)}
+  p{font-size:16px;line-height:1.7;margin:8px 0}
+  ul,ol{margin:8px 0 8px 0;padding-left:22px}
+  li{font-size:16px;line-height:1.75;margin:4px 0}
+  .accent{color:var(--red);font-weight:700}
+  .blue{color:var(--blue);font-weight:700}
+  .tag{display:inline-block;background:var(--soft);color:var(--blue);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:13px;margin:2px 4px 2px 0}
+  .grid{display:grid;gap:20px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:1fr 1fr 1fr}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;box-shadow:0 2px 6px rgba(30,50,70,.06)}
+  .card.blue{border-top:4px solid var(--blue)}
+  .card.red{border-top:4px solid var(--red)}
+  code,pre{font-family:var(--mono)}
+  code{background:var(--soft);padding:1px 6px;border-radius:4px;color:#23425f;font-size:14px}
+  pre{background:#f2f6f9;border:1px solid var(--line);border-left:4px solid var(--blue2);border-radius:6px;padding:14px 16px;font-size:14.5px;line-height:1.55;overflow:auto;color:#183149;margin:10px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);color:#23425f}
+  .slide-header{border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+  .slide-header h1{font-size:30px;margin-bottom:2px}
+  .page-tag{position:absolute;right:22px;top:18px;font-size:13px;color:#8aa0b4}
+  .controls{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#f7fafc;border-top:1px solid var(--line)}
+  .dots{display:flex;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#c5d2de;cursor:pointer}
+  .dot.active{background:var(--blue);transform:scale(1.25)}
+  button{background:var(--blue);color:#fff;border:none;border-radius:5px;padding:7px 14px;font-size:14px;cursor:pointer}
+  button:hover{background:#1d4568}
+  .cover{background:linear-gradient(135deg,#16324d 0%,#2c5f8a 55%,#4070a0 100%);color:#fff}
+  .cover h1{color:#fff;font-size:52px;margin:90px 0 12px}
+  .cover .sub{color:#d7e6f2;font-size:20px;margin:8px 0 34px}
+  .cover .meta{color:#c4d7e8;font-size:15px;line-height:1.9}
+  .pipeline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stage{flex:1;min-width:120px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}
+  .stage b{display:block;color:var(--blue);font-size:16px;margin-bottom:6px}
+  .stage span{font-size:13px;color:#45607b}
+  .arrow{color:var(--blue2);font-size:22px}
+  .small{font-size:13.5px;color:#54677b}
+  .check{color:#2e7d46;font-weight:700}
+  .warn{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide cover active">
+    <div class="page-tag">1</div>
+    <div class="kicker">程序设计实践 · 系统介绍</div>
+    <h1>MX 语言</h1>
+    <div class="sub">以矩阵为第一公民的解释型脚本语言</div>
+    <div class="meta">
+      汇报人：________________（学号：________________）<br>
+      课程：程序设计实践 · 2026 年秋季学期<br>
+      领域：矩阵数值计算 · 图像处理
+    </div>
+  </section>
+
+  <!-- 2 目录 -->
+  <section class="slide">
+    <div class="page-tag">2</div>
+    <div class="slide-header"><div class="kicker">Agenda</div><h1>内容提纲</h1></div>
+    <div class="grid cols-3">
+      <div class="card blue"><h3>01 · 设计定位</h3><p class="small">为什么做 MX，回应什么痛点</p></div>
+      <div class="card blue"><h3>02 · 特色亮点</h3><p class="small">矩阵一等类型、向量化性能、自举测试</p></div>
+      <div class="card blue"><h3>03 · 语法规则</h3><p class="small">类型、控制流、函数、矩阵语法</p></div>
+      <div class="card blue"><h3>04 · 语言对比</h3><p class="small">与 Python / MATLAB / WMX / GB 的差异</p></div>
+      <div class="card blue"><h3>05 · 实现流程</h3><p class="small">lexer → parser → interpreter → builtins</p></div>
+      <div class="card blue"><h3>06 · 难点攻坚</h3><p class="small">矩阵词法、广播、真值、性能测量</p></div>
+      <div class="card blue"><h3>07 · 应用展示</h3><p class="small">256 行图像处理小工具</p></div>
+      <div class="card blue"><h3>08 · 总结展望</h3><p class="small">成果、局限与后续方向</p></div>
+      <div class="card red"><h3>核心问题</h3><p class="small">“在一个小领域内，一定要有独特优势”</p></div>
+    </div>
+  </section>
+
+  <!-- 3 设计定位 -->
+  <section class="slide">
+    <div class="page-tag">3</div>
+    <div class="slide-header"><div class="kicker">Positioning</div><h1>设计定位：做“小领域内的强者”</h1></div>
+    <div class="grid cols-2">
+      <div class="card red">
+        <h3>老师反馈的问题</h3>
+        <ul>
+          <li>纯拼凑现有语言语法，<span class="accent">没有自己独特的地方</span>。</li>
+          <li>应该能<span class="accent">定义矩阵等新数据类型</span>。</li>
+          <li>甚至在某些运算上，<span class="accent">比现有语言更快</span>。</li>
+        </ul>
+      </div>
+      <div class="card blue">
+        <h3>MX 的回答</h3>
+        <ul>
+          <li>把<span class="blue">矩阵</span>做成一等内建类型，而非“数组的数组”。</li>
+          <li>矩阵运算下沉到 NumPy，<span class="blue">向量化执行</span>。</li>
+          <li>定位：<span class="blue">矩阵数值计算 + 图像处理</span>的小型专用语言。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">原则：不追求“大而全”，而是在矩阵这个小领域做到表达力强、性能突出、语义一致。</p>
+  </section>
+
+  <!-- 4 特色亮点 1 -->
+  <section class="slide">
+    <div class="page-tag">4</div>
+    <div class="slide-header"><div class="kicker">Highlights · 1</div><h1>特色亮点：矩阵是“一等公民”</h1></div>
+    <div class="grid cols-2">
+      <div>
+        <div class="card blue"><h3>专门语法，不靠库</h3><pre>let A = |1, 2, 3;
+         4, 5, 6|;   // 矩阵字面量
+let B = |1, 0; 0, 1; 1, 1|;
+print(A * B);        // 矩阵乘法
+print(A');           // 转置
+print(A .* A);       // 逐元素乘法</pre></div>
+      </div>
+      <div>
+        <div class="card"><h3>矩阵运算一览</h3>
+          <table>
+            <tr><th>运算符</th><th>语义</th></tr>
+            <tr><td><code>A * B</code></td><td>矩阵乘法</td></tr>
+            <tr><td><code>A .* B</code></td><td>逐元素乘法（Hadamard）</td></tr>
+            <tr><td><code>A'</code></td><td>转置</td></tr>
+            <tr><td><code>A + B</code></td><td>逐元素，支持广播</td></tr>
+            <tr><td><code>A[0:1, 1:2]</code></td><td>闭区间子矩阵</td></tr>
+            <tr><td><code>solve / inv / det</code></td><td>解方程、逆、行列式</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 特色亮点 2 -->
+  <section class="slide">
+    <div class="page-tag">5</div>
+    <div class="slide-header"><div class="kicker">Highlights · 2</div><h1>特色亮点：性能优势与自举测试</h1></div>
+    <div class="grid cols-2">
+      <div class="card blue">
+        <h3>向量化后端</h3>
+        <p class="small">矩阵运算直接调用 NumPy，避免逐元素 AST 分派。</p>
+        <table>
+          <tr><th>基准</th><th>MX</th><th>Python 循环</th><th>结论</th></tr>
+          <tr><td>150×150 矩阵乘</td><td>0.28 ms</td><td>127 ms</td><td><span class="check">快约 455×</span></td></tr>
+          <tr><td>300×300 逐元素</td><td>0.53 ms</td><td>3.87 ms</td><td><span class="check">快约 7.4×</span></td></tr>
+          <tr><td>标量累加</td><td>151 ms</td><td>2.40 ms</td><td><span class="warn">慢约 63×</span></td></tr>
+        </table>
+        <p class="small">结论：矩阵密集场景有优势，标量循环如实记录为慢。</p>
+      </div>
+      <div class="card">
+        <h3>语言自身的自举测试</h3>
+        <pre>let r = run_mx("print(1 + 1);");
+print(r.stdout == "2\n");   // true
+print(r.exit_code);         // 0</pre>
+        <p class="small"><code>run_mx</code> 在独立进程执行 MX 源码并返回 stdout / stderr / exit_code，因此黑盒测试可以用 MX 语言本身编写。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 语法总览 -->
+  <section class="slide">
+    <div class="page-tag">6</div>
+    <div class="slide-header"><div class="kicker">Syntax · Overview</div><h1>语法规则总览</h1></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>基础类型与结构</h3>
+        <ul>
+          <li>基本类型：<code>int / float / bool / string / null</code></li>
+          <li>复合类型：<code>array</code>、<code>struct</code>、<span class="blue"><code>matrix</code></span></li>
+          <li>声明：<code>let x = 1;</code>、<code>const PI = 3.14;</code></li>
+          <li>输入输出：<code>print / write / input</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>控制流与函数</h3>
+        <ul>
+          <li><code>if / elseif / else</code></li>
+          <li><code>while</code>、<code>for...in</code>（闭区间 / 数组 / 矩阵行）</li>
+          <li><code>break / continue</code></li>
+          <li><code>fn f(a, b = 10) { return a + b; }</code></li>
+          <li>函数是一等值，支持递归与闭包</li>
+        </ul>
+      </div>
+    </div>
+    <pre>struct Student { id, name, score }
+fn passed(s) { return s.score >= 60; }
+
+let A = |85, 92; 78, 88|;
+print("平均分：", mean(A));
+print("及格矩阵：", A >= 60);
+print("全部及格：", all(A >= 60));</pre>
+  </section>
+
+  <!-- 7 矩阵语法详解 -->
+  <section class="slide">
+    <div class="page-tag">7</div>
+    <div class="slide-header"><div class="kicker">Syntax · Matrix</div><h1>矩阵语法详解</h1></div>
+    <div class="grid cols-2">
+      <div>
+        <div class="card blue"><h3>字面量与索引（0 起，闭区间）</h3>
+          <table>
+            <tr><th>写法</th><th>含义</th></tr>
+            <tr><td><code>|1,2; 3,4|</code></td><td>2×2 矩阵，行用 <code>;</code></td></tr>
+            <tr><td><code>A[i, j]</code></td><td>元素</td></tr>
+            <tr><td><code>A[i]</code></td><td>第 i 行（1×n）</td></tr>
+            <tr><td><code>A[:, j]</code></td><td>第 j 列（n×1）</td></tr>
+            <tr><td><code>A[a:b, c:d]</code></td><td>闭区间子矩阵</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h3>广播与逻辑</h3>
+          <pre>let A = |1, 2, 3;
+         4, 5, 6|;
+print(A + 10);      // 标量广播
+print(A .* |10; 100|); // 列广播
+print(A > 2);       // 布尔矩阵
+print(any(A == 5)); // 归约为 true</pre>
+        </div>
+      </div>
+    </div>
+    <p class="small">矩阵没有标量真值，不能直接用于 <code>if</code>；需用 <code>all / any / isequal</code> 归约。</p>
+  </section>
+
+  <!-- 8 语言对比 -->
+  <section class="slide">
+    <div class="page-tag">8</div>
+    <div class="slide-header"><div class="kicker">Comparison</div><h1>与其它语言的区别</h1></div>
+    <table>
+      <tr><th>维度</th><th>MX</th><th>Python + NumPy</th><th>MATLAB</th><th>WMX / GB（课程语言）</th></tr>
+      <tr><td>矩阵身份</td><td><span class="blue">内建一等类型</span>，有专门字面量</td><td>库提供的 <code>ndarray</code>，无专门字面量</td><td>内建数组，但整体语言以数值计算为核心</td><td>无矩阵类型，用“数组的数组”模拟</td></tr>
+      <tr><td>写法</td><td><code>A * B</code> 即矩阵乘</td><td>需 <code>import numpy</code>，<code>A @ B</code></td><td><code>A * B</code> 即矩阵乘</td><td>无对应语义</td></tr>
+      <tr><td>区间</td><td><code>a:b</code> 闭区间，三处一致</td><td><code>range(a,b)</code> 左闭右开</td><td><code>a:b</code> 闭区间</td><td>WMX 用 <code>a..=b</code>，GB 用四区间</td></tr>
+      <tr><td>逻辑</td><td><code>and/or/not</code> 对布尔矩阵逐元素</td><td><code>& | ~</code> 逐元素</td><td><code>& | ~</code> 逐元素</td><td>仅标量布尔</td></tr>
+      <tr><td>定位</td><td>矩阵小领域专用</td><td>通用编程 + 数值库</td><td>数值计算平台</td><td>通用教学脚本语言</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">核心差异：MX 把“矩阵”从库能力提升为语言能力，同时保留通用脚本的必备功能。</p>
+  </section>
+
+  <!-- 9 流程 -->
+  <section class="slide">
+    <div class="page-tag">9</div>
+    <div class="slide-header"><div class="kicker">Pipeline</div><h1>解释器实现流程</h1></div>
+    <div class="pipeline">
+      <div class="stage"><b>lexer.py</b><span>源文件 → Token<br>矩阵模式保留空白</span></div>
+      <div class="arrow">→</div>
+      <div class="stage"><b>parser.py</b><span>Token → 元组 AST<br>递归下降 + EBNF</span></div>
+      <div class="arrow">→</div>
+      <div class="stage"><b>interpreter.py</b><span>遍历求值<br>作用域 / 矩阵运算</span></div>
+      <div class="arrow">→</div>
+      <div class="stage"><b>builtins.py</b><span>内建函数<br>NumPy / PIL</span></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:24px">
+      <div class="card blue">
+        <h3>执行模型</h3>
+        <ul>
+          <li>树遍历解释器，无字节码、无 JIT。</li>
+          <li>解析阶段与运行阶段分离，错误带行列号。</li>
+          <li>函数 / struct 声明提升，支持递归与相互递归。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>工程流程</h3>
+        <ul>
+          <li>先写语法规范与 AI 指南，再实现解释器。</li>
+          <li>黄金文件测试 + 自举测试驱动修复。</li>
+          <li>性能基准先比对校验和，再比时间。</li>
+          <li>Git 分阶段提交。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 难点 -->
+  <section class="slide">
+    <div class="page-tag">10</div>
+    <div class="slide-header"><div class="kicker">Challenges</div><h1>难点攻坚</h1></div>
+    <div class="grid cols-2">
+      <div class="card red"><h3>1 · 矩阵字面量的词法上下文</h3>
+        <p class="small"><code>|...|</code> 内部空格 / 换行是行列分隔符，外部却是空白。词法器需要“矩阵模式”状态机，分别产出列分隔与行分隔 Token。</p>
+      </div>
+      <div class="card red"><h3>2 · 闭区间与切片</h3>
+        <p class="small">索引、切片、<code>for</code> 统一为 <code>a:b</code> 闭区间，需在解释器中把闭区间转换为 Python 的半开 <code>slice(start, stop+1)</code>。</p>
+      </div>
+      <div class="card red"><h3>3 · 广播与形状检查</h3>
+        <p class="small">标量、行向量、列向量的广播规则要明确；形状不兼容时给出清晰的运行时错误。</p>
+      </div>
+      <div class="card red"><h3>4 · 矩阵真值</h3>
+        <p class="small">矩阵不能直接作条件，比较运算返回布尔矩阵；<code>and/or/not</code> 对标量归约、对矩阵逐元素，语义要分清。</p>
+      </div>
+      <div class="card red"><h3>5 · 字符串插值转义</h3>
+        <p class="small"><code>"#{expr}"</code> 在测试字符串里会提前求值，需用 <code>\x23</code> 等方式转义 <code>#</code>。</p>
+      </div>
+      <div class="card red"><h3>6 · 性能测量</h3>
+        <p class="small">矩阵计算是亚毫秒级，需用斜率法（跑 1 次与 4 次求差）扣除解析开销，否则数字失真。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 应用 -->
+  <section class="slide">
+    <div class="page-tag">11</div>
+    <div class="slide-header"><div class="kicker">Application</div><h1>应用：256 行图像处理小工具</h1></div>
+    <div class="grid cols-2">
+      <div>
+        <div class="card blue"><h3>灰度图像 = 矩阵</h3>
+          <pre>let img = imread("in.png");   // 0..255 矩阵
+let bright = img + 30;         // 提亮
+let binary = (img >= 128) .* 255; // 阈值
+let edge = edges(img);         // 梯度边缘
+imwrite(edge, "out.png");</pre>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h3>功能清单</h3>
+          <span class="tag">读取/保存</span><span class="tag">信息统计</span><span class="tag">提亮</span><span class="tag">对比度</span><span class="tag">反相</span><span class="tag">阈值二值化</span><span class="tag">转置</span><span class="tag">水平翻转</span><span class="tag">垂直翻转</span><span class="tag">裁剪</span><span class="tag">梯度边缘检测</span><span class="tag">归一化</span><span class="tag">灰度直方图</span>
+          <p class="small" style="margin-top:12px">菜单式交互，端到端测试用脚本化标准输入驱动，验证输出 PNG 文件生成。</p>
+        </div>
+      </div>
+    </div>
+    <p class="small">图像场景直观展示了 MX 的定位：矩阵即数据、运算即图像处理、向量化即性能。</p>
+  </section>
+
+  <!-- 12 测试与工程 -->
+  <section class="slide">
+    <div class="page-tag">12</div>
+    <div class="slide-header"><div class="kicker">Engineering</div><h1>测试与工程记录</h1></div>
+    <div class="grid cols-3">
+      <div class="card blue"><h3>黑盒测试</h3><p class="small"><span class="blue">37</span> 个黄金文件用例<br>覆盖全功能 + 错误路径<br><code>python -m mx test</code></p></div>
+      <div class="card blue"><h3>自举测试</h3><p class="small"><span class="blue">14</span> 个 <code>run_mx</code> 用例<br>测试脚本用 MX 语言自身编写</p></div>
+      <div class="card blue"><h3>Git 历史</h3><p class="small">5 次分阶段提交<br>文档 → 解释器 → 测试<br>→ 性能 → 应用</p></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:20px">
+      <div class="card"><h3>性能报告</h3><p class="small">先校验和、后比时间；记录环境与测量口径，如实呈现标量慢、矩阵快。</p></div>
+      <div class="card"><h3>Agent 开发记录</h3><p class="small">记录需求 → AI 指南 → 实现 → 端到端测试 → 修复的完整过程。</p></div>
+    </div>
+  </section>
+
+  <!-- 13 总结 -->
+  <section class="slide">
+    <div class="page-tag">13</div>
+    <div class="slide-header"><div class="kicker">Summary</div><h1>总结与展望</h1></div>
+    <div class="grid cols-2">
+      <div class="card blue">
+        <h3>已完成</h3>
+        <ul>
+          <li>矩阵一等类型 + 向量化性能，回应老师建议。</li>
+          <li>完整解释器、37 黄金用例、14 自举用例。</li>
+          <li>性能报告、开发指南、AI 指南、设计记录。</li>
+          <li>256 行图像处理小工具 + 端到端测试。</li>
+          <li>Git 分阶段历史。</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h3>后续方向</h3>
+        <ul>
+          <li>补函数调用栈诊断。</li>
+          <li>增加 <code>conv</code> 卷积、<code>eigen</code> 特征值。</li>
+          <li>支持彩色图像的三通道表示。</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:20px;font-size:18px;color:#1d3c5c">MX 不求“大而全”，只做<span class="blue">矩阵这个小领域里最顺手的那把工具</span>。</p>
+  </section>
+
+  <div class="controls">
+    <button id="prev">← 上一页</button>
+    <div class="dots" id="dots"></div>
+    <div style="font-size:13px;color:#7890a4"><span id="cur">1</span> / <span id="total">1</span></div>
+    <button id="next">下一页 →</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsBox = document.getElementById('dots');
+  const curEl = document.getElementById('cur');
+  const totalEl = document.getElementById('total');
+  let idx = 0;
+  totalEl.textContent = slides.length;
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => show(i);
+    dotsBox.appendChild(d);
+  });
+  function show(i){
+    idx = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    [...dotsBox.children].forEach((d, k) => d.classList.toggle('active', k === idx));
+    curEl.textContent = idx + 1;
+  }
+  document.getElementById('prev').onclick = () => show(idx - 1);
+  document.getElementById('next').onclick = () => show(idx + 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); show(idx + 1); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+</script>
+</body>
+</html>

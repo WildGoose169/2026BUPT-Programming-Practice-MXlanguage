@@ -10,13 +10,13 @@ MX 是一门**以矩阵为第一公民的解释型通用脚本语言**，用于�
 
 ## 快速开始
 
-环境：Python 3 + `numpy` + `Pillow`。
+在本文件所在的目录打开终端。先安装 Python 依赖，再运行示例或测试。
 
 ```bash
-cd MX语言
+python -m pip install numpy Pillow
 python -m mx examples/hello.mx            # 运行 .mx 程序
 python -m mx examples/matrix_demo.mx      # 矩阵运算演示
-python -m mx examples/linear_regression.mx# 线性回归正规方程
+python -m mx examples/linear_regression.mx # 线性回归正规方程
 python -m mx test                         # 运行完整黑盒测试集（黄金文件）
 python -m mx tests/selftest.mx            # 运行 MX 自举黑盒测试
 python benchmarks/compare.py              # 性能对比
@@ -31,8 +31,24 @@ tests/cases/          黑盒测试集（37 个用例）
 benchmarks/           性能基准与对比脚本
 apps/image_tool/      图像处理小工具（256 行 MX 程序 + 端到端测试）
 examples/             示例程序
-reports/              性能报告、Agent 开发记录
+reports/              性能报告、Agent 开发记录、实验报告与运行截图
+ppt/                  系统介绍 PPT、讲解稿及演示材料
 ```
+
+## 提交清单
+
+| 《大作业 V2》交付项 | 位置 |
+| --- | --- |
+| 1. 语法规则文档 | [MX 语言语法规则](docs/MX语言语法规则.md) |
+| 2. 解释器源程序 | [mx/](mx/) |
+| 3. 黑盒测试集 | [tests/cases/](tests/cases/)；附 [MX 自测](tests/selftest.mx) |
+| 4. 性能测试报告 | [性能测试报告](reports/MX性能测试报告.md)；最新三轮测量和分析见实验报告第 6 节 |
+| 5. 开发指南和 AI 使用文档 | [开发指南](docs/MX语言开发指南.md)、[AI 使用指南](docs/MX语言给AI使用指南.md) |
+| 6. Agent 开发的应用和开发记录 | [应用源码](apps/image_tool/main.mx)、[Agent 开发记录](reports/Agent开发记录.md) |
+| 7. Git 历史 | 本项目的 `.git` 目录，在项目目录运行 `git log --oneline --all` 查看 |
+| 8. 系统介绍 PPT | [MX 系统介绍](ppt/MX系统介绍.pptx) |
+
+完整实验报告见 [排版优化版 PDF](reports/MX语言实验报告-排版优化版.pdf)，同时提供 [Markdown 源稿](reports/MX语言实验报告.md)。
 
 ## 核心特色
 
